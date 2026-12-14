@@ -93,6 +93,13 @@ footer { margin-top:10px; padding-top:16px; border-top:1px solid #d7dce5; displa
 .done-toggle .chev { display:inline-block; margin-right:6px; transition:transform .15s; }
 .done-toggle button[aria-expanded="true"] .chev { transform:rotate(90deg); }
 @media print { .ms-table.collapsed tr.done { display:table-row; } .done-toggle { display:none; } }
+.role-table.collapsed thead, .role-table.collapsed tbody tr:not(.done-toggle) { display:none; }
+.role-table.collapsed { margin-bottom:10px; }
+.role-note.collapsed { display:none; }
+.role-table .done-toggle button { color:#334155; }
+.role-table .done-toggle button:hover { background:#eef2f7; }
+.role-table .done-toggle .over-ct { color:var(--red); }
+@media print { .role-table.collapsed thead { display:table-header-group; } .role-table.collapsed tbody tr { display:table-row; } .role-note.collapsed { display:block; } }
 </style>
 </head>
 <body>
@@ -402,6 +409,30 @@ footer { margin-top:10px; padding-top:16px; border-top:1px solid #d7dce5; displa
     btn.addEventListener('click', function () {
       var open = t.classList.toggle('collapsed') === false;
       label(btn, n, open);
+    });
+    td.appendChild(btn); tr.appendChild(td); body.insertBefore(tr, body.firstChild);
+  });
+  document.querySelectorAll('table.role-table').forEach(function (t) {
+    var body = t.tBodies[0];
+    if (!body) return;
+    var roles = body.querySelectorAll('tr:not(.tot)').length;
+    var over = body.querySelectorAll('tr.over').length;
+    var note = t.nextElementSibling && t.nextElementSibling.classList.contains('role-note') ? t.nextElementSibling : null;
+    var summary = 'Hours by role (' + roles + ')' +
+      (over ? ' &#183; <span class="over-ct">' + over + ' over budget</span>' : '');
+    t.classList.add('collapsed'); if (note) note.classList.add('collapsed');
+    var tr = document.createElement('tr'); tr.className = 'done-toggle';
+    var td = document.createElement('td'); td.colSpan = t.rows[0] ? t.rows[0].cells.length : 3;
+    var btn = document.createElement('button'); btn.type = 'button';
+    function set(open) {
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.innerHTML = '<span class="chev">&#9656;</span>' + summary + (open ? ' &#183; hide' : ' &#183; show');
+    }
+    set(false);
+    btn.addEventListener('click', function () {
+      var open = t.classList.toggle('collapsed') === false;
+      if (note) note.classList.toggle('collapsed', !open);
+      set(open);
     });
     td.appendChild(btn); tr.appendChild(td); body.insertBefore(tr, body.firstChild);
   });
